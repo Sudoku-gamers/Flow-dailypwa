@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0D0D1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flow Daily">
+<link rel="manifest" href="/manifest.json">
+<title>Flow Daily 🎤</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg: #0A0A16;
+  --bg2: #12121F;
+  --bg3: #1A1A2E;
+  --bg4: #1F1F35;
+  --purple: #8B5CF6;
+  --purple2: #A78BFA;
+  --purple-dim: #3B1F6E;
+  --orange: #F97316;
+  --orange2: #FB923C;
+  --cyan: #22D3EE;
+  --green: #34D399;
+  --red: #F43F5E;
+  --yellow: #FBBF24;
+  --text1: #F1F0FF;
+  --text2: #C4C2D4;
+  --text3: #6B6880;
+  --text4: #2E2C3F;
+  --border: #1E1C2E;
+  --border2: #2A2840;
+  --font-display: 'Bebas Neue', sans-serif;
+  --font-body: 'Syne', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text1);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+}
+
+/* ── Screens ── */
+.screen {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  padding-top: var(--safe-top);
+}
+.screen.active { display: flex; }
+
+.scroll-area {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: calc(80px + var(--safe-bottom));
+}
+.scroll-area::-webkit-scrollbar { display: none; }
+
+/* ── Bottom Nav ── */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  height: calc(64px + var(--safe-bottom));
+  padding-bottom: var(--safe-bottom);
+  background: var(--bg2);
+  border-top: 1px solid var(--border2);
+  display: flex;
+  z-index: 100;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 8px 0;
+  position: relative;
+  transition: transform 0.1s;
+}
+.nav-item:active { transform: scale(0.9); }
+.nav-item .nav-icon { font-size: 22px; opacity: 0.4; transition: opacity 0.2s; }
+.nav-item .nav-label { font-family: var(--font-body); font-size: 9px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); transition: color 0.2s; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-item.active .nav-label { color: var(--purple2); }
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 28px; height: 2px;
+  background: var(--purple);
+  border-radius: 0 0 2px 2px;
+}
+
+/* ── FAB ── */
+.fab {
+  position: fixed;
+  bottom: calc(76px + var(--safe-bottom));
+  right: 20px;
+  width: 56px; height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), #5B21B6);
+  border: none;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 300; color: white;
+  box-shadow: 0 8px 32px rgba(139,92,246,0.5);
+  z-index: 99;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.fab:active { transform: scale(0.92); box-shadow: 0 4px 16px rgba(139,92,246,0.4); }
+
+/* ── Typography ── */
+.display { font-family: var(--font-display); letter-spacing: 1px; }
+.mono { font-family: var(--font-mono); }
+.label { font-size: 10px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text3); }
+
+/* ── Cards ── */
+.card {
+  background: var(--bg3);
+  border-radius: 16px;
+  padding: 16px;
+  border: 1px solid var(--border);
+}
+.card-glow-purple { border-color: rgba(139,92,246,0.3); box-shadow: 0 0 24px rgba(139,92,246,0.1); }
+.card-glow-orange { border-color: rgba(249,115,22,0.3); box-shadow: 0 0 24px rgba(249,115,22,0.1); }
+.card-glow-cyan { border-color: rgba(34,211,238,0.3); box-shadow: 0 0 24px rgba(34,211,238,0.1); }
+.card-glow-green { border-color: rgba(52,211,153,0.3); box-shadow: 0 0 24px rgba(52,211,153,0.1); }
+
+/* ── Buttons ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 0 20px;
+  height: 48px;
+  border-radius: 12px;
+  border: none; cursor: pointer;
+  font-family: var(--font-body); font-weight: 700; font-size: 13px;
+  letter-spacing: 0.5px;
+  transition: transform 0.1s, box-shadow 0.1s;
+  white-space: nowrap;
+}
+.btn:active { transform: scale(0.96); }
+.btn-purple { background: linear-gradient(135deg, var(--purple), #5B21B6); color: white; box-shadow: 0 4px 20px rgba(139,92,246,0.4); }
+.btn-orange { background: linear-gradient(135deg, var(--orange), #DC2626); color: white; box-shadow: 0 4px 20px rgba(249,115,22,0.4); }
+.btn-ghost { background: var(--bg4); color: var(--text2); border: 1px solid var(--border2); }
+.btn-sm { height: 36px; padding: 0 14px; font-size: 11px; border-radius: 8px; }
+.btn-full { width: 100%; }
+
+/* ── Tags ── */
+.tag {
+  display: inline-flex; align-items: center;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+  border: 1px solid;
+}
+
+/* ── Inputs ── */
+.input {
+  width: 100%;
+  background: var(--bg2);
+  border: 1px solid var(--border2);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: var(--text1);
+  font-family: var(--font-body); font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.input:focus { border-color: var(--purple); }
+.input::placeholder { color: var(--text4); }
+
+textarea.input {
+  resize: none;
+  line-height: 1.7;
+  font-family: var(--font-mono); font-size: 15px;
+}
+
+/* ── Streak badge ── */
+.streak-badge {
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--orange), #DC2626);
+  box-shadow: 0 4px 20px rgba(249,115,22,0.5);
+  animation: pulse-fire 2s infinite;
+}
+.streak-badge.zero { background: var(--bg4); box-shadow: none; animation: none; }
+.streak-num { font-family: var(--font-display); font-size: 26px; color: white; line-height: 1; }
+.streak-fire { font-size: 14px; }
+
+@keyframes pulse-fire {
+  0%, 100% { transform: scale(1); box-shadow: 0 4px 20px rgba(249,115,22,0.5); }
+  50% { transform: scale(1.06); box-shadow: 0 6px 28px rgba(249,115,22,0.7); }
+}
+
+/* ── Progress bar ── */
+.progress-track { height: 4px; background: var(--bg4); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 2px; transition: width 0.5s ease; }
+
+/* ── Section headers ── */
+.section-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 12px;
+}
+.section-title { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--text3); }
+.section-action { font-size: 11px; font-weight: 700; letter-spacing: 1px; color: var(--purple2); text-transform: uppercase; cursor: pointer; border: none; background: none; }
+
+/* ── Rhyme chips ── */
+.rhyme-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.rhyme-chip {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1px solid;
+  font-family: var(--font-mono); font-size: 13px; font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.1s, opacity 0.2s;
+}
+.rhyme-chip:active { transform: scale(0.94); }
+
+/* ── Loading spinner ── */
+.spinner {
+  width: 20px; height: 20px;
+  border: 2px solid var(--border2);
+  border-top-color: var(--purple);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  display: inline-block;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Waveform ── */
+.waveform { display: flex; align-items: center; gap: 2px; height: 36px; }
+.wave-bar {
+  flex: 1; min-width: 3px;
+  border-radius: 2px;
+  background: var(--bg4);
+  transition: height 0.1s;
+}
+.wave-bar.active { background: var(--cyan); }
+.waveform.playing .wave-bar { animation: wave-dance 1.2s ease-in-out infinite; }
+.waveform.playing .wave-bar:nth-child(2n) { animation-delay: 0.1s; }
+.waveform.playing .wave-bar:nth-child(3n) { animation-delay: 0.2s; }
+.waveform.playing .wave-bar:nth-child(5n) { animation-delay: 0.3s; }
+@keyframes wave-dance {
+  0%, 100% { height: 4px; }
+  50% { height: 28px; }
+}
+
+/* ── Recording pulse ── */
+.rec-pulse {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), #5B21B6);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 32px;
+  cursor: pointer;
+  transition: transform 0.1s;
+  box-shadow: 0 0 0 0 rgba(139,92,246,0.4);
+}
+.rec-pulse.recording {
+  background: linear-gradient(135deg, var(--red), #991B1B);
+  animation: rec-ring 1.2s infinite;
+  box-shadow: 0 0 0 0 rgba(244,63,94,0.4);
+}
+.rec-pulse:active { transform: scale(0.93); }
+@keyframes rec-ring {
+  0% { box-shadow: 0 0 0 0 rgba(244,63,94,0.6); }
+  70% { box-shadow: 0 0 0 18px rgba(244,63,94,0); }
+  100% { box-shadow: 0 0 0 0 rgba(244,63,94,0); }
+}
+
+/* ── Score circle ── */
+.score-circle {
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  border: 3px solid;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+}
+.score-num { font-family: var(--font-display); font-size: 22px; line-height: 1; }
+.score-label { font-size: 8px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text3); }
+
+/* ── Timeline bars ── */
+.timeline { display: flex; align-items: flex-end; gap: 4px; height: 52px; }
+.tl-bar { flex: 1; border-radius: 3px 3px 0 0; min-height: 4px; }
+
+/* ── Modals / Sheets ── */
+.sheet-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 200;
+  display: none;
+  align-items: flex-end;
+  backdrop-filter: blur(4px);
+}
+.sheet-overlay.open { display: flex; }
+.sheet {
+  width: 100%;
+  background: var(--bg2);
+  border-radius: 24px 24px 0 0;
+  border-top: 1px solid var(--border2);
+  padding-bottom: calc(20px + var(--safe-bottom));
+  max-height: 90dvh;
+  overflow-y: auto;
+  transform: translateY(100%);
+  transition: transform 0.35s cubic-bezier(0.32, 0.72, 0, 1);
+}
+.sheet-overlay.open .sheet { transform: translateY(0); }
+.sheet-handle {
+  width: 36px; height: 4px;
+  background: var(--border2);
+  border-radius: 2px;
+  margin: 12px auto 0;
+}
+
+/* ── Onboarding ── */
+#onboarding {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 300;
+  display: flex; flex-direction: column;
+  padding: calc(var(--safe-top) + 20px) 24px calc(var(--safe-bottom) + 24px);
+}
+#onboarding.hidden { display: none; }
+
+.ob-step { display: none; flex: 1; flex-direction: column; animation: fadeUp 0.3s ease; }
+.ob-step.active { display: flex; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+.ob-dots { display: flex; gap: 6px; margin-bottom: 32px; }
+.ob-dot { height: 4px; border-radius: 2px; background: var(--bg4); transition: all 0.3s; }
+.ob-dot.active { background: var(--purple); width: 24px; }
+.ob-dot:not(.active) { width: 8px; }
+
+.ob-headline { font-family: var(--font-display); font-size: 48px; color: var(--text1); line-height: 1.0; margin-bottom: 12px; }
+.ob-sub { font-size: 15px; color: var(--text3); line-height: 1.7; margin-bottom: 32px; }
+
+.ob-option {
+  background: var(--bg3);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.ob-option.selected { border-color: var(--purple); background: rgba(139,92,246,0.1); }
+.ob-option-label { font-weight: 700; font-size: 15px; color: var(--text1); }
+.ob-option-sub { font-size: 12px; color: var(--text3); margin-top: 2px; }
+
+.ob-style-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.ob-style-chip {
+  padding: 10px 16px;
+  border-radius: 100px;
+  border: 1.5px solid var(--border2);
+  font-weight: 700; font-size: 13px; color: var(--text3);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.ob-style-chip.selected { border-color: var(--purple); color: var(--purple2); background: rgba(139,92,246,0.15); }
+
+/* ── Vault entry ── */
+.vault-entry {
+  background: var(--bg3);
+  border-radius: 16px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+.vault-entry:active { border-color: var(--purple); }
+
+/* ── Beat card ── */
+.beat-card {
+  background: var(--bg3);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 8px;
+  border: 1px solid var(--border);
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+.beat-card.active { border-color: var(--cyan); background: rgba(34,211,238,0.05); }
+.beat-art {
+  width: 52px; height: 52px;
+  border-radius: 10px;
+  background: var(--bg4);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  flex-shrink: 0;
+}
+
+/* ── Misc ── */
+.divider { height: 1px; background: var(--border); margin: 12px 0; }
+.empty-state { text-align: center; padding: 60px 32px; }
+.empty-emoji { font-size: 48px; margin-bottom: 16px; }
+.empty-title { font-family: var(--font-display); font-size: 24px; color: var(--text2); margin-bottom: 8px; }
+.empty-sub { font-size: 14px; color: var(--text3); line-height: 1.6; }
+
+.px { padding-left: 20px; padding-right: 20px; }
+.py { padding-top: 16px; padding-bottom: 16px; }
+.gap { gap: 12px; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.flex-1 { flex: 1; }
+.w-full { width: 100%; }
+.text-purple { color: var(--purple2); }
+.text-orange { color: var(--orange2); }
+.text-cyan { color: var(--cyan); }
+.text-green { color: var(--green); }
+.text-red { color: var(--red); }
+.text-muted { color: var(--text3); }
+.text-sm { font-size: 13px; }
+.text-xs { font-size: 11px; }
+.fw-bold { font-weight: 700; }
+.mb-4 { margin-bottom: 4px; }
+.mb-8 { margin-bottom: 8px; }
+.mb-12 { margin-bottom: 12px; }
+.mb-16 { margin-bottom: 16px; }
+.mb-24 { margin-bottom: 24px; }
+.mt-8 { margin-top: 8px; }
+.mt-12 { margin-top: 12px; }
+.mt-16 { margin-top: 16px; }
+
+/* ── Editor full screen ── */
+#editor-screen {
+  position: fixed; inset: 0;
+  z-index: 150;
+  background: var(--bg);
+  display: none;
+  flex-direction: column;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+#editor-screen.open { display: flex; }
+
+#lyric-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  padding: 16px 20px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  color: var(--text1);
+  line-height: 1.8;
+  resize: none;
+  caret-color: var(--orange);
+}
+
+/* ── Scrollbar for rhymes panel ── */
+.rhymes-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.rhymes-scroll::-webkit-scrollbar { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════
+     ONBOARDING
+══════════════════════════════════════════════════════════════ -->
+<div id="onboarding">
+  <div class="ob-dots">
+    <div class="ob-dot active" id="dot-0"></div>
+    <div class="ob-dot" id="dot-1"></div>
+    <div class="ob-dot" id="dot-2"></div>
+    <div class="ob-dot" id="dot-3"></div>
+  </div>
+
+  <!-- Step 0: Name -->
+  <div class="ob-step active" id="ob-0">
+    <div style="flex:1">
+      <div class="label mb-8">STEP 1 OF 4</div>
+      <div class="ob-headline">What do<br>they call<br>you?</div>
+      <p class="ob-sub">Your artist name, your real name — whatever. This is your stage.</p>
+      <input class="input" id="ob-name" type="text" placeholder="Enter your name..." maxlength="30" autocomplete="off" style="font-size:20px; font-weight:700; margin-bottom:24px">
+      <div class="label mb-12" style="margin-top:8px">WHAT LEVEL ARE YOU AT?</div>
+      <div id="ob-levels">
+        <div class="ob-option" data-val="beginner" onclick="selectOption(this,'level')">
+          <div class="ob-option-label">🌱 Beginner Freestyler</div>
+          <div class="ob-option-sub">Just getting started</div>
+        </div>
+        <div class="ob-option" data-val="bedroom" onclick="selectOption(this,'level')">
+          <div class="ob-option-label">🎧 Bedroom Writer</div>
+          <div class="ob-option-sub">Write but don't perform yet</div>
+        </div>
+        <div class="ob-option" data-val="independent" onclick="selectOption(this,'level')">
+          <div class="ob-option-label">🎤 Independent Artist</div>
+          <div class="ob-option-sub">Performing & releasing music</div>
+        </div>
+        <div class="ob-option" data-val="fun" onclick="selectOption(this,'level')">
+          <div class="ob-option-label">😄 Just for Fun</div>
+          <div class="ob-option-sub">Keep it casual</div>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-purple btn-full" onclick="obNext()" style="margin-top:16px">CONTINUE →</button>
+  </div>
+
+  <!-- Step 1: Style -->
+  <div class="ob-step" id="ob-1">
+    <div style="flex:1">
+      <div class="label mb-8">STEP 2 OF 4</div>
+      <div class="ob-headline">What's<br>your<br>sound?</div>
+      <p class="ob-sub">Pick your styles — we'll personalize your daily challenges.</p>
+      <div class="ob-style-grid" id="ob-styles">
+        <div class="ob-style-chip" onclick="toggleStyle(this)">Trap</div>
+        <div class="ob-style-chip" onclick="toggleStyle(this)">Lyrical</div>
+        <div class="ob-style-chip" onclick="toggleStyle(this)">Boom Bap</div>
+        <div class="ob-style-chip" onclick="toggleStyle(this)">Melodic</div>
+        <div class="ob-style-chip" onclick="toggleStyle(this)">Storytelling</div>
+        <div class="ob-style-chip" onclick="toggleStyle(this)">Conscious</div>
+        <div class="ob-style-chip" onclick="toggleStyle(this)">Freestyle</div>
+        <div class="ob-style-chip" onclick="selectAllStyles(this)">All Styles</div>
+      </div>
+    </div>
+    <button class="btn btn-purple btn-full" onclick="obNext()">CONTINUE →</button>
+  </div>
+
+  <!-- Step 2: Routine -->
+  <div class="ob-step" id="ob-2">
+    <div style="flex:1">
+      <div class="label mb-8">STEP 3 OF 4</div>
+      <div class="ob-headline">When do<br>you<br>create?</div>
+      <p class="ob-sub">We'll remind you at the right time — not when you're sleeping.</p>
+      <div id="ob-times">
+        <div class="ob-option" data-val="morning" onclick="selectOption(this,'time')">
+          <div class="ob-option-label">☀️ Morning Person</div>
+          <div class="ob-option-sub">6am – 12pm</div>
+        </div>
+        <div class="ob-option" data-val="afternoon" onclick="selectOption(this,'time')">
+          <div class="ob-option-label">🌤 Afternoon</div>
+          <div class="ob-option-sub">12pm – 6pm</div>
+        </div>
+        <div class="ob-option" data-val="night" onclick="selectOption(this,'time')">
+          <div class="ob-option-label">🌙 Late Night Grinder</div>
+          <div class="ob-option-sub">9pm – 2am</div>
+        </div>
+        <div class="ob-option" data-val="random" onclick="selectOption(this,'time')">
+          <div class="ob-option-label">⚡ Whenever</div>
+          <div class="ob-option-sub">Mood hits at random</div>
+        </div>
+      </div>
+      <div style="background:rgba(249,115,22,0.1); border:1px solid rgba(249,115,22,0.3); border-radius:16px; padding:20px; text-align:center; margin-top:20px">
+        <div style="font-family:var(--font-display); font-size:52px; color:var(--orange)">🔥 1</div>
+        <div style="font-size:13px; color:var(--text3); margin-top:4px">Your streak starts today</div>
+      </div>
+    </div>
+    <button class="btn btn-purple btn-full" onclick="obNext()" style="margin-top:16px">CONTINUE →</button>
+  </div>
+
+  <!-- Step 3: First bars -->
+  <div class="ob-step" id="ob-3">
+    <div style="flex:1; display:flex; flex-direction:column">
+      <div class="label mb-8">STEP 4 OF 4</div>
+      <div class="ob-headline">Drop 4<br>bars.<br>Now.</div>
+      <p class="ob-sub">Any topic. Doesn't have to be good — just real.</p>
+      <div style="background:var(--bg3); border-radius:16px; overflow:hidden; border:1px solid rgba(249,115,22,0.3); flex:1; display:flex; flex-direction:column">
+        <div style="background:rgba(249,115,22,0.1); padding:10px 16px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid rgba(249,115,22,0.2)">
+          <span style="font-size:11px; font-weight:700; letter-spacing:1.5px; color:var(--orange)">🎵 FIRST DROP</span>
+          <span id="ob-bar-count" style="font-size:11px; font-weight:700; color:var(--text3)">0/4 bars</span>
+        </div>
+        <textarea id="ob-lyrics" class="input" placeholder="Line 1&#10;Line 2&#10;Line 3&#10;Line 4" style="border:none; border-radius:0; flex:1; min-height:140px; background:transparent" oninput="updateObBarCount()"></textarea>
+        <div id="ob-success" style="display:none; background:rgba(52,211,153,0.1); border-top:1px solid rgba(52,211,153,0.2); padding:12px 16px; text-align:center">
+          <span style="font-size:13px; font-weight:700; color:var(--green)">🔥 4 bars dropped! Streak started.</span>
+        </div>
+      </div>
+    </div>
+    <button class="btn btn-orange btn-full" onclick="finishOnboarding()" style="margin-top:16px" id="ob-finish-btn">LET'S GO 🚀</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════════════════════════ -->
+<div id="app" style="display:none">
+
+  <!-- ── HOME SCREEN ── -->
+  <div class="screen active" id="screen-home">
+    <div class="scroll-area">
+      <!-- Header -->
+      <div class="flex items-center justify-between px py">
+        <div>
+          <div style="font-size:12px; color:var(--text3)" id="home-greeting">Good morning,</div>
+          <div style="font-family:var(--font-display); font-size:32px; color:var(--text1); line-height:1" id="home-name">Artist</div>
+        </div>
+        <div class="flex items-center gap" style="gap:8px">
+          <div style="background:var(--bg3); border:1px solid rgba(251,191,36,0.3); border-radius:100px; padding:5px 12px; display:flex; align-items:center; gap:4px">
+            <span style="font-size:13px">⚡</span>
+            <span style="font-size:12px; font-weight:700; color:var(--yellow)" id="home-fp">0 FP</span>
+          </div>
+          <div id="home-avatar" style="width:38px;height:38px;border-radius:50%;background:var(--purple-dim);border:2px solid var(--purple);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:18px;color:white;cursor:pointer" onclick="showScreen('profile')">A</div>
+        </div>
+      </div>
+
+      <!-- Streak Banner -->
+      <div class="px mb-16">
+        <div style="background:linear-gradient(135deg, #1A0A00, #2D1100); border:1px solid rgba(249,115,22,0.2); border-radius:20px; padding:16px 20px; display:flex; align-items:center; justify-content:space-between">
+          <div class="flex items-center" style="gap:16px">
+            <div class="streak-badge zero" id="streak-badge">
+              <span class="streak-fire">💤</span>
+              <span class="streak-num" id="streak-num">0</span>
+            </div>
+            <div>
+              <div style="font-size:11px; font-weight:700; letter-spacing:1.5px; color:var(--orange); margin-bottom:2px" id="streak-label">START YOUR STREAK</div>
+              <div style="font-size:12px; color:var(--text3)" id="streak-sub">Complete today's challenge</div>
+            </div>
+          </div>
+          <div id="streak-done-badge" style="display:none; text-align:center">
+            <div style="font-size:24px">✅</div>
+            <div style="font-size:9px; font-weight:700; letter-spacing:1px; color:var(--green)">DONE</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Challenge -->
+      <div class="px mb-16">
+        <div class="section-header">
+          <span class="section-title" style="color:var(--orange)">TODAY'S CHALLENGE</span>
+          <span id="challenge-done-label" style="display:none; font-size:10px; font-weight:700; letter-spacing:1px; color:var(--green)">COMPLETED ✓</span>
+        </div>
+        <div class="card card-glow-orange" id="challenge-card">
+          <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:12px">
+            <div style="background:rgba(249,115,22,0.15); border:1px solid rgba(249,115,22,0.3); border-radius:100px; padding:4px 12px">
+              <span style="font-size:11px; font-weight:700; letter-spacing:1px; color:var(--orange)" id="challenge-topic">📝 LOADING...</span>
+            </div>
+            <div style="background:rgba(139,92,246,0.15); border-radius:6px; padding:3px 8px">
+              <span style="font-size:9px; font-weight:700; letter-spacing:1px; color:var(--purple2)" id="challenge-bars">8 BARS</span>
+            </div>
+          </div>
+          <p style="font-size:14px; color:var(--text2); line-height:1.7; margin-bottom:14px" id="challenge-prompt">Loading today's challenge...</p>
+          <div style="background:var(--bg2); border-radius:10px; padding:10px 12px; margin-bottom:14px">
+            <span style="font-size:11px; color:var(--text3)">🎵 Beat: Trap / 140 BPM available</span>
+          </div>
+          <div id="challenge-actions" style="display:flex; gap:8px">
+            <button class="btn btn-orange flex-1" onclick="openEditor('challenge')">✏️ WRITE BARS</button>
+            <button class="btn btn-purple flex-1" onclick="showScreen('beats')">🎵 BEATS</button>
+          </div>
+          <div id="challenge-completed-msg" style="display:none; background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.2); border-radius:10px; padding:12px; text-align:center">
+            <span style="font-size:13px; font-weight:700; color:var(--green)">🔥 Bars dropped. Streak on fire.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="px mb-16">
+        <div class="section-header"><span class="section-title">YOUR FLOW</span></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px">
+          <div style="background:var(--bg3); border-radius:14px; padding:14px 10px; text-align:center; border-top:3px solid var(--purple)">
+            <div style="font-size:22px; margin-bottom:4px">✍️</div>
+            <div style="font-family:var(--font-display); font-size:26px; color:var(--purple)" id="stat-bars">0</div>
+            <div style="font-size:9px; font-weight:700; letter-spacing:1px; color:var(--text3)">BARS</div>
+          </div>
+          <div style="background:var(--bg3); border-radius:14px; padding:14px 10px; text-align:center; border-top:3px solid var(--orange)">
+            <div style="font-size:22px; margin-bottom:4px">📓</div>
+            <div style="font-family:var(--font-display); font-size:26px; color:var(--orange)" id="stat-sessions">0</div>
+            <div style="font-size:9px; font-weight:700; letter-spacing:1px; color:var(--text3)">SESSIONS</div>
+          </div>
+          <div style="background:var(--bg3); border-radius:14px; padding:14px 10px; text-align:center; border-top:3px solid var(--red)">
+            <div style="font-size:22px; margin-bottom:4px">🔥</div>
+            <div style="font-family:var(--font-display); font-size:26px; color:var(--red)" id="stat-streak">0</div>
+            <div style="font-size:9px; font-weight:700; letter-spacing:1px; color:var(--text3)">STREAK</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent entries -->
+      <div class="px mb-16" id="recent-section" style="display:none">
+        <div class="section-header">
+          <span class="section-title">RECENT VAULT</span>
+          <button class="section-action" onclick="showScreen('vault')">SEE ALL →</button>
+        </div>
+        <div id="recent-entries"></div>
+      </div>
+
+      <div style="height:20px"></div>
+    </div>
+  </div>
+
+  <!-- ── VAULT SCREEN ── -->
+  <div class="screen" id="screen-vault">
+    <div style="padding: calc(var(--safe-top) + 16px) 20px 12px; display:flex; justify-content:space-between; align-items:flex-start">
+      <div>
+        <div style="font-family:var(--font-display); font-size:36px; color:var(--text1)">LYRIC VAULT</div>
+        <div style="font-size:12px; color:var(--text3)" id="vault-count">0 entries</div>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="toggleVaultStats()">📊 STATS</button>
+    </div>
+
+    <!-- Stats panel -->
+    <div id="vault-stats" style="display:none; margin:0 20px 12px; background:linear-gradient(135deg,#0A0A20,#050510); border:1px solid rgba(139,92,246,0.2); border-radius:16px; padding:16px">
+      <div style="font-size:10px; font-weight:700; letter-spacing:2px; color:var(--purple2); margin-bottom:12px">YOUR EVOLUTION</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr 1fr 1fr; gap:8px; margin-bottom:16px" id="vault-stats-grid"></div>
+      <div style="font-size:10px; font-weight:700; letter-spacing:1.5px; color:var(--text3); margin-bottom:8px">RHYME SCORE TREND</div>
+      <div class="timeline" id="vault-timeline" style="margin-bottom:8px"></div>
+      <div style="font-size:11px; color:var(--text4); font-style:italic">Last 12 sessions</div>
+    </div>
+
+    <!-- Search -->
+    <div style="padding:0 20px 10px">
+      <div style="background:var(--bg3); border:1px solid var(--border2); border-radius:12px; display:flex; align-items:center; padding:0 12px; height:42px">
+        <span style="font-size:14px; margin-right:8px">🔍</span>
+        <input type="text" id="vault-search" placeholder="Search bars, topics..." style="flex:1; background:none; border:none; outline:none; color:var(--text1); font-family:var(--font-body); font-size:14px" oninput="filterVault()" autocomplete="off">
+      </div>
+    </div>
+
+    <div class="scroll-area" style="padding:0 20px">
+      <div id="vault-list"></div>
+      <div id="vault-empty" class="empty-state" style="display:none">
+        <div class="empty-emoji">📭</div>
+        <div class="empty-title">Vault is empty</div>
+        <div class="empty-sub">Complete your first challenge and your bars will live here forever.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BEATS SCREEN ── -->
+  <div class="screen" id="screen-beats">
+    <!-- Player -->
+    <div style="background:linear-gradient(180deg, #061A1A, #0A0A16); padding:calc(var(--safe-top) + 12px) 20px 20px; border-bottom:1px solid var(--border)">
+      <div style="font-size:10px; font-weight:700; letter-spacing:2px; color:var(--cyan); margin-bottom:12px" id="now-playing-label">🎵 SELECT A BEAT</div>
+
+      <div id="player-info" style="display:none">
+        <div class="flex items-center" style="gap:12px; margin-bottom:14px">
+          <div style="width:64px; height:64px; border-radius:12px; background:var(--bg4); display:flex; align-items:center; justify-content:center; font-size:30px; border:1px solid rgba(34,211,238,0.3); flex-shrink:0">🎵</div>
+          <div style="flex:1">
+            <div style="font-family:var(--font-display); font-size:22px; color:var(--text1); margin-bottom:2px" id="player-title">Beat Title</div>
+            <div style="font-size:12px; color:var(--text3); margin-bottom:6px" id="player-meta">Producer · BPM · Key</div>
+            <div id="player-tag" class="tag" style="border-color:rgba(34,211,238,0.4); color:var(--cyan); background:rgba(34,211,238,0.1); font-size:9px">Genre</div>
+          </div>
+        </div>
+
+        <!-- Waveform -->
+        <div class="waveform" id="waveform" style="margin-bottom:6px">
+          <!-- bars injected by JS -->
+        </div>
+        <div class="flex justify-between" style="margin-bottom:12px">
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--text3)" id="player-pos">0:00</span>
+          <span style="font-family:var(--font-mono); font-size:11px; color:var(--text3)" id="player-dur">0:00</span>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center" style="gap:12px">
+          <button onclick="toggleBeatPlay()" style="width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,var(--cyan),#0891B2); border:none; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; box-shadow:0 4px 16px rgba(34,211,238,0.3)" id="play-pause-btn">▶</button>
+          <button onclick="toggleRecordOverBeat()" style="height:48px; padding:0 16px; border-radius:12px; background:var(--bg4); border:1px solid var(--border2); cursor:pointer; display:flex; align-items:center; gap:8px; font-family:var(--font-body); font-size:12px; font-weight:700; color:var(--text2)" id="rec-over-beat-btn">
+            <span id="rec-icon">●</span> <span id="rec-label">REC</span>
+          </button>
+          <button onclick="openEditor('beat')" style="height:48px; padding:0 16px; border-radius:12px; background:var(--bg4); border:1px solid rgba(139,92,246,0.3); cursor:pointer; font-family:var(--font-body); font-size:12px; font-weight:700; color:var(--purple2)">✏️ WRITE</button>
+        </div>
+
+        <div id="beat-recorded-msg" style="display:none; background:rgba(52,211,153,0.1); border:1px solid rgba(52,211,153,0.2); border-radius:10px; padding:10px 14px; margin-top:10px; display:flex; align-items:center; justify-content:space-between">
+          <span style="font-size:12px; color:var(--green)">🎙 Clip recorded</span>
+          <button onclick="playLastRecording()" style="font-size:11px; font-weight:700; color:var(--green); background:none; border:none; cursor:pointer">▶ PLAY</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll-area" style="padding:12px 20px">
+      <div id="beat-list"></div>
+    </div>
+  </div>
+
+  <!-- ── PROFILE SCREEN ── -->
+  <div class="screen" id="screen-profile">
+    <div class="scroll-area">
+      <!-- Hero -->
+      <div style="background:linear-gradient(180deg,#150A30,#0A0A16); padding:calc(var(--safe-top) + 20px) 20px 24px; text-align:center; border-bottom:1px solid var(--border)">
+        <div id="profile-avatar" style="width:80px;height:80px;border-radius:50%;background:var(--purple-dim);border:3px solid var(--purple);display:flex;align-items:center;justify-content:center;font-family:var(--font-display);font-size:40px;color:white;margin:0 auto 12px;box-shadow:0 0 32px rgba(139,92,246,0.4)">A</div>
+        <div style="font-family:var(--font-display); font-size:32px; color:var(--text1); margin-bottom:4px" id="profile-name">Artist</div>
+        <div style="font-size:12px; color:var(--text3); margin-bottom:16px" id="profile-joined">Member since today</div>
+        <div style="background:var(--bg3); border:1px solid var(--border); border-radius:16px; padding:14px; display:grid; grid-template-columns:1fr auto 1fr auto 1fr; gap:0; align-items:center">
+          <div style="text-align:center">
+            <div style="font-size:20px; margin-bottom:3px">🔥</div>
+            <div style="font-family:var(--font-display); font-size:24px; color:var(--orange)" id="p-streak">0</div>
+            <div style="font-size:9px; font-weight:700; letter-spacing:1px; color:var(--text3)">STREAK</div>
+          </div>
+          <div style="width:1px; background:var(--border); height:40px"></div>
+          <div style="text-align:center">
+            <div style="font-size:20px; margin-bottom:3px">🏆</div>
+            <div style="font-family:var(--font-display); font-size:24px; color:var(--yellow)" id="p-best">0</div>
+            <div style="font-size:9px; font-weight:700; letter-spacing:1px; color:var(--text3)">BEST</div>
+          </div>
+          <div style="width:1px; background:var(--border); height:40px"></div>
+          <div style="text-align:center">
+            <div style="font-size:20px; margin-bottom:3px">⚡</div>
+            <div style="font-family:var(--font-display); font-size:24px; color:var(--purple2)" id="p-fp">0</div>
+            <div style="font-size:9px; font-weight:700; letter-spacing:1px; color:var(--text3)">FP</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="padding:20px">
+        <!-- Stats -->
+        <div class="card mb-16">
+          <div class="label mb-12">YOUR NUMBERS</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px" id="profile-stats-grid"></div>
+        </div>
+
+        <!-- Badges -->
+        <div class="card mb-16">
+          <div class="label mb-12">BADGES</div>
+          <div style="display:flex; gap:12px; overflow-x:auto; padding-bottom:4px" id="badge-shelf"></div>
+        </div>
+
+        <!-- Pro card -->
+        <div style="background:linear-gradient(135deg,#1A0040,#2D0070); border:1px solid rgba(139,92,246,0.4); border-radius:16px; padding:16px; margin-bottom:16px">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px">
+            <div style="flex:1">
+              <div style="font-size:16px; font-weight:800; color:var(--purple2); margin-bottom:4px">⚡ FLOW PRO</div>
+              <div style="font-size:12px; color:var(--text3)">Unlimited Vault · Full Beat Library · Advanced AI</div>
+            </div>
+            <button class="btn btn-purple btn-sm" onclick="alert('In production this would open in-app purchase flow!')">UNLOCK</button>
+          </div>
+          <div style="font-size:11px; color:var(--text4); text-align:right">$6.99/month · $59.99/year</div>
+        </div>
+
+        <!-- Reset -->
+        <div class="card">
+          <div class="label mb-12" style="color:var(--red)">DATA</div>
+          <button class="btn btn-ghost btn-full" onclick="exportLyrics()" style="margin-bottom:8px; border-color:rgba(52,211,153,0.3); color:var(--green)">📤 Export All Lyrics</button>
+          <button class="btn btn-ghost btn-full" onclick="if(confirm('Reset all data?'))resetAll()" style="border-color:rgba(244,63,94,0.3); color:var(--red)">🗑 Reset Data</button>
+        </div>
+
+        <div style="text-align:center; padding:20px 0; font-size:12px; color:var(--text4)">Flow Daily v1.0 · Built with 🎤 and ⚡</div>
+        <div style="height:20px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="showScreen('home')">
+      <span class="nav-icon">🏠</span>
+      <span class="nav-label">Home</span>
+    </button>
+    <button class="nav-item" id="nav-vault" onclick="showScreen('vault')">
+      <span class="nav-icon">📓</span>
+      <span class="nav-label">Vault</span>
+    </button>
+    <button class="nav-item" id="nav-beats" onclick="showScreen('beats')">
+      <span class="nav-icon">🎵</span>
+      <span class="nav-label">Beats</span>
+    </button>
+    <button class="nav-item" id="nav-profile" onclick="showScreen('profile')">
+      <span class="nav-icon">👤</span>
+      <span class="nav-label">Profile</span>
+    </button>
+  </nav>
+
+  <!-- FAB -->
+  <button class="fab" onclick="openCapture()" title="Quick Capture">+</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     EDITOR (full screen overlay)
+══════════════════════════════════════════════════════════════ -->
+<div id="editor-screen">
+  <!-- Header -->
+  <div style="display:flex; align-items:center; justify-content:space-between; padding:12px 16px; border-bottom:1px solid var(--border2)">
+    <button onclick="closeEditor()" style="background:none; border:none; color:var(--purple2); font-size:15px; font-weight:700; cursor:pointer; padding:4px 0">← Back</button>
+    <div id="editor-topic" style="font-size:13px; font-weight:700; color:var(--orange); letter-spacing:0.5px"></div>
+    <button onclick="saveEntry()" class="btn btn-purple btn-sm" id="save-btn">SAVE</button>
+  </div>
+
+  <!-- Challenge prompt -->
+  <div id="editor-prompt-banner" style="display:none; background:rgba(249,115,22,0.08); border-bottom:1px solid rgba(249,115,22,0.2); padding:10px 16px">
+    <p id="editor-prompt-text" style="font-size:13px; color:var(--text2); line-height:1.6; font-style:italic"></p>
+  </div>
+
+  <!-- Progress bar -->
+  <div id="editor-progress-wrap" style="display:none; padding:8px 16px; display:flex; align-items:center; gap:12px">
+    <div class="progress-track flex-1"><div class="progress-fill" id="editor-progress-fill" style="width:0%; background:var(--orange)"></div></div>
+    <span style="font-size:11px; font-weight:700; letter-spacing:1px; color:var(--text3); min-width:52px; text-align:right" id="editor-bar-count">0/8 bars</span>
+  </div>
+
+  <!-- Beat bar -->
+  <div style="display:flex; align-items:center; justify-content:space-between; padding:8px 16px; background:var(--bg2); border-bottom:1px solid var(--border)">
+    <span style="font-size:12px; color:var(--text3)">🎵 Trap / 140 BPM</span>
+    <button class="btn btn-ghost btn-sm" style="height:30px; font-size:10px; border-color:rgba(34,211,238,0.3); color:var(--cyan)">▶ PLAY BEAT</button>
+  </div>
+
+  <!-- Text area -->
+  <textarea id="lyric-input" placeholder="Start writing your bars...
+
+Flow Brain auto-suggests rhymes as you type." oninput="onLyricInput()"></textarea>
+
+  <!-- Meta row -->
+  <div style="padding:6px 16px; display:flex; justify-content:space-between; border-top:1px solid var(--border)">
+    <span style="font-size:11px; color:var(--text4)" id="editor-word-count">0 words</span>
+    <span style="font-size:11px; color:var(--purple2); font-style:italic" id="editor-active-word"></span>
+  </div>
+
+  <!-- Rhymes panel -->
+  <div id="rhymes-panel" style="display:none; border-top:1px solid rgba(139,92,246,0.2); background:var(--bg2)">
+    <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 16px; background:rgba(139,92,246,0.08); border-bottom:1px solid var(--border)">
+      <span style="font-size:11px; font-weight:700; letter-spacing:1.5px; color:var(--purple2)">⚡ FLOW BRAIN</span>
+      <button onclick="document.getElementById('rhymes-panel').style.display='none'" style="background:none; border:none; color:var(--text3); font-size:16px; cursor:pointer">✕</button>
+    </div>
+    <div class="rhymes-scroll" style="padding:12px 16px">
+      <div id="rhyme-chips-row" style="display:flex; gap:8px; flex-wrap:nowrap; min-width:max-content"></div>
+    </div>
+    <div id="rhymes-loading" style="display:none; padding:12px 16px; display:flex; align-items:center; gap:8px">
+      <div class="spinner"></div>
+      <span style="font-size:13px; color:var(--text3)">Flow Brain thinking...</span>
+    </div>
+  </div>
+
+  <!-- Analysis panel -->
+  <div id="analysis-panel" style="display:none; border-top:1px solid rgba(249,115,22,0.2); background:var(--bg2); padding:14px 16px">
+    <div style="display:flex; justify-content:space-between; margin-bottom:12px">
+      <span style="font-size:11px; font-weight:700; letter-spacing:1.5px; color:var(--orange)">📊 FLOW ANALYSIS</span>
+      <button onclick="document.getElementById('analysis-panel').style.display='none'" style="background:none; border:none; color:var(--text3); font-size:16px; cursor:pointer">✕</button>
+    </div>
+    <div id="analysis-content"></div>
+  </div>
+
+  <!-- Toolbar -->
+  <div style="display:flex; flex-wrap:wrap; gap:8px; padding:10px 16px; border-top:1px solid var(--border); background:var(--bg2)">
+    <button onclick="triggerRhymes()" class="btn btn-ghost btn-sm" style="border-color:rgba(139,92,246,0.4); color:var(--purple2)">⚡ RHYMES</button>
+    <button onclick="runAnalysis()" class="btn btn-ghost btn-sm" style="border-color:rgba(249,115,22,0.4); color:var(--orange)" id="analyze-btn">📊 ANALYZE</button>
+    <button onclick="toggleRecordEditor()" class="btn btn-ghost btn-sm" style="border-color:rgba(244,63,94,0.4); color:var(--red)" id="rec-editor-btn">● REC</button>
+    <button onclick="togglePrivate()" class="btn btn-ghost btn-sm" id="private-btn" style="border-color:rgba(107,104,128,0.4); color:var(--text3)">🌐 PUBLIC</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════
+     CAPTURE SHEET
+══════════════════════════════════════════════════════════════ -->
+<div class="sheet-overlay" id="capture-overlay" onclick="closeCapture(event)">
+  <div class="sheet">
+    <div class="sheet-handle"></div>
+    <div style="padding:16px 20px 0">
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px">
+        <div>
+          <div style="font-size:16px; font-weight:800; color:var(--orange); margin-bottom:2px">💡 INSTANT CAPTURE</div>
+          <div style="font-size:12px; color:var(--text3)">Catch the idea before it disappears</div>
+        </div>
+        <button onclick="closeCapture()" style="width:32px;height:32px;border-radius:50%;background:var(--bg4);border:none;color:var(--text3);font-size:16px;cursor:pointer">✕</button>
+      </div>
+
+      <!-- Mode toggle -->
+      <div style="background:var(--bg3); border-radius:12px; padding:4px; display:flex; margin-bottom:14px">
+        <button onclick="setCaptureMode('type')" id="cap-type-btn" style="flex:1; padding:8px; border-radius:9px; border:none; font-family:var(--font-body); font-size:12px; font-weight:700; cursor:pointer; background:var(--bg4); color:var(--orange)">✏️ TYPE</button>
+        <button onclick="setCaptureMode('voice')" id="cap-voice-btn" style="flex:1; padding:8px; border-radius:9px; border:none; font-family:var(--font-body); font-size:12px; font-weight:700; cursor:pointer; background:transparent; color:var(--text3)">🎙 VOICE</button>
+      </div>
+
+      <div id="cap-type-mode">
+        <textarea id="cap-text" class="input" rows="4" placeholder="Drop your bar, idea, hook, or thought..." oninput="onCaptureInput()" style="margin-bottom:10px"></textarea>
+        <!-- Capture rhymes -->
+        <div id="cap-rhymes" style="display:none; background:var(--bg3); border:1px solid rgba(249,115,22,0.2); border-radius:12px; margin-bottom:10px; overflow:hidden">
+          <div style="padding:6px 12px; font-size:10px; font-weight:700; letter-spacing:1.5px; color:var(--orange); background:rgba(249,115,22,0.08); border-bottom:1px solid rgba(249,115,22,0.15)" id="cap-rhymes-label">⚡ RHYMES</div>
+          <div style="padding:10px 12px; overflow-x:auto">
+            <div id="cap-rhyme-chips" style="display:flex; gap:6px; flex-wrap:nowrap; min-width:max-content"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="cap-voice-mode" style="display:none; text-align:center; padding:20px 0">
+        <div class="rec-pulse" id="cap-mic-btn" onclick="toggleCaptureRecording()" style="margin:0 auto 16px">🎙</div>
+        <div style="font-size:13px; color:var(--text3); margin-bottom:8px" id="cap-rec-hint">Tap to record</div>
+        <div id="cap-rec-timer" style="display:none; font-family:var(--font-mono); font-size:24px; color:var(--red)">0:00</div>
+        <div id="cap-rec-done" style="display:none">
+          <div style="font-size:13px; font-weight:700; color:var(--green); margin-bottom:12px">✅ Recorded!</div>
+          <button onclick="playCapRecording()" class="btn btn-ghost btn-sm">▶ PLAY BACK</button>
+        </div>
+        <textarea id="cap-voice-notes" class="input mt-12" rows="2" placeholder="Add notes or lyrics..." style="text-align:left"></textarea>
+      </div>
+
+      <div style="display:flex; gap:8px; padding-top:8px; border-top:1px solid var(--border2); margin-top:4px">
+        <button onclick="saveCapture()" class="btn btn-orange flex-1">💾 SAVE TO VAULT</button>
+        <button onclick="expandCapture()" style="background:var(--bg3); border:1px solid rgba(139,92,246,0.3); color:var(--purple2); padding:0 16px; border-radius:12px; font-family:var(--font-body); font-size:12px; font-weight:700; cursor:pointer">↗ EXPAND</button>
+      </div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════
+const STATE = {
+  artistName: '',
+  stylePrefs: [],
+  flowPoints: 0,
+  currentStreak: 0,
+  longestStreak: 0,
+  lastActiveDate: '',
+  entries: [],
+  completedToday: false,
+  todayChallenge: null,
+  obLevel: '',
+  obTime: '',
+};
+
+const BEATS = [
+  { id:'b1', title:'Midnight Trap', producer:'ProducerK', bpm:140, key:'F Min', genre:'Trap', emoji:'🌙' },
+  { id:'b2', title:'Lo-Fi Boom Bap', producer:'SampleSage', bpm:88, key:'C Min', genre:'Boom Bap', emoji:'🎧' },
+  { id:'b3', title:'East Coast Vibes', producer:'BeatsByNight', bpm:92, key:'D Min', genre:'Lyrical', emoji:'🏙' },
+  { id:'b4', title:'Dark Melody', producer:'GhostKeys', bpm:120, key:'G Min', genre:'Melodic', emoji:'🌑' },
+  { id:'b5', title:'Summer Heat', producer:'WestBeats', bpm:96, key:'A Min', genre:'West Coast', emoji:'☀️' },
+  { id:'b6', title:'Soul Chop', producer:'ChopKing', bpm:85, key:'Bb Maj', genre:'Soulful', emoji:'✨' },
+];
+
+// Editor state
+let editorEntry = null;
+let editorChallengeId = null;
+let editorIsPrivate = false;
+let editorRecordingUri = null;
+let isEditorRecording = false;
+let editorRecTimer = null;
+let editorRecDuration = 0;
+let rhymeDebounce = null;
+let lastRhymedWord = '';
+
+// Beats state
+let currentBeat = null;
+let beatAudio = null;
+let isPlaying = false;
+let beatRecording = null;
+let isBeatRecording = false;
+let beatRecTimer = null;
+let beatRecDuration = 0;
+let beatRecUri = null;
+
+// Capture state
+let captureMode = 'type';
+let capRecording = null;
+let isCapRecording = false;
+let capRecTimer = null;
+let capRecDuration = 0;
+let capRecUri = null;
+let capRhymeDebounce = null;
+
+// ══════════════════════════════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════════════════════════════
+function save() {
+  try { localStorage.setItem('fd_state', JSON.stringify(STATE)); } catch(e) {}
+}
+
+function load() {
+  try {
+    const raw = localStorage.getItem('fd_state');
+    if (raw) Object.assign(STATE, JSON.parse(raw));
+  } catch(e) {}
+}
+
+// ══════════════════════════════════════════════════════════════
+// ONBOARDING
+// ══════════════════════════════════════════════════════════════
+let obStep = 0;
+
+function selectOption(el, type) {
+  const parent = el.parentElement;
+  parent.querySelectorAll('.ob-option').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  if (type === 'level') STATE.obLevel = el.dataset.val;
+  if (type === 'time') STATE.obTime = el.dataset.val;
+}
+
+function toggleStyle(el) {
+  el.classList.toggle('selected');
+}
+
+function selectAllStyles(el) {
+  document.querySelectorAll('.ob-style-chip').forEach(c => c.classList.add('selected'));
+}
+
+function updateObBarCount() {
+  const text = document.getElementById('ob-lyrics').value;
+  const bars = text.split('\n').filter(l => l.trim()).length;
+  document.getElementById('ob-bar-count').textContent = `${bars}/4 bars`;
+  document.getElementById('ob-success').style.display = bars >= 4 ? 'block' : 'none';
+}
+
+function obNext() {
+  if (obStep === 0) {
+    const name = document.getElementById('ob-name').value.trim();
+    if (!name) { document.getElementById('ob-name').focus(); return; }
+    STATE.artistName = name;
+  }
+  if (obStep === 1) {
+    STATE.stylePrefs = [...document.querySelectorAll('.ob-style-chip.selected')].map(c => c.textContent.trim());
+  }
+
+  obStep++;
+  document.querySelectorAll('.ob-step').forEach((s,i) => s.classList.toggle('active', i === obStep));
+  document.querySelectorAll('.ob-dot').forEach((d,i) => {
+    d.classList.toggle('active', i <= obStep);
+  });
+}
+
+function finishOnboarding() {
+  const lyricsText = document.getElementById('ob-lyrics').value.trim();
+  if (lyricsText) {
+    const bars = lyricsText.split('\n').filter(l => l.trim()).length;
+    STATE.entries.unshift({
+      id: 'entry_' + Date.now(),
+      title: 'First Drop',
+      content: lyricsText,
+      tags: ['challenge'],
+      wordCount: lyricsText.split(/\s+/).filter(Boolean).length,
+      barCount: bars,
+      createdAt: Date.now(),
+      isPrivate: false,
+    });
+    updateStreak();
+    STATE.completedToday = true;
+    STATE.flowPoints += 50;
+  }
+  save();
+  document.getElementById('onboarding').classList.add('hidden');
+  document.getElementById('app').style.display = 'flex';
+  initApp();
+}
+
+// ══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+
+  if (name === 'vault') renderVault();
+  if (name === 'beats') renderBeats();
+  if (name === 'profile') renderProfile();
+}
+
+// ══════════════════════════════════════════════════════════════
+// HOME
+// ══════════════════════════════════════════════════════════════
+function initApp() {
+  updateHomeHeader();
+  updateStreakDisplay();
+  updateStats();
+  renderRecent();
+  loadChallenge();
+  renderBeats();
+}
+
+function updateHomeHeader() {
+  const h = new Date().getHours();
+  const greetings = ['Good morning,','Good morning,','Good morning,','Good morning,','Good morning,','Good morning,','Good morning,','Good morning,','Good morning,','Good morning,','Good morning,','Good morning,','Good afternoon,','Good afternoon,','Good afternoon,','Good afternoon,','Good afternoon,','Good evening,','Good evening,','Good evening,','Good evening,','Late night session,','Late night session,','Late night session,'];
+  document.getElementById('home-greeting').textContent = greetings[h] || 'Hey,';
+  document.getElementById('home-name').textContent = STATE.artistName || 'Artist';
+  document.getElementById('home-fp').textContent = STATE.flowPoints.toLocaleString() + ' FP';
+  const a = (STATE.artistName||'A').charAt(0).toUpperCase();
+  document.getElementById('home-avatar').textContent = a;
+}
+
+function updateStreakDisplay() {
+  const s = STATE.currentStreak;
+  const badge = document.getElementById('streak-badge');
+  badge.className = 'streak-badge' + (s === 0 ? ' zero' : '');
+  badge.innerHTML = `<span class="streak-fire">${s > 0 ? '🔥' : '💤'}</span><span class="streak-num">${s}</span>`;
+  document.getElementById('streak-num') && (document.getElementById('streak-num').textContent = s);
+  document.getElementById('streak-label').textContent = s > 0 ? 'DAY STREAK' : 'START YOUR STREAK';
+  document.getElementById('streak-sub').textContent = s > 0 ? `Best: ${STATE.longestStreak} days 🏆` : "Complete today's challenge";
+  if (STATE.completedToday) {
+    document.getElementById('streak-done-badge').style.display = 'block';
+  }
+}
+
+function updateStats() {
+  const totalBars = STATE.entries.reduce((s,e) => s + (e.barCount||0), 0);
+  document.getElementById('stat-bars').textContent = totalBars;
+  document.getElementById('stat-sessions').textContent = STATE.entries.length;
+  document.getElementById('stat-streak').textContent = STATE.currentStreak;
+}
+
+function updateStreak() {
+  const today = getToday();
+  if (STATE.lastActiveDate === today) return;
+  const isConsecutive = isNextDay(STATE.lastActiveDate, today);
+  STATE.currentStreak = isConsecutive ? STATE.currentStreak + 1 : 1;
+  STATE.longestStreak = Math.max(STATE.currentStreak, STATE.longestStreak);
+  STATE.lastActiveDate = today;
+}
+
+function getToday() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function isNextDay(last, today) {
+  if (!last) return false;
+  const diff = (new Date(today) - new Date(last)) / 86400000;
+  return diff === 1;
+}
+
+function renderRecent() {
+  const entries = STATE.entries.slice(0, 3);
+  const section = document.getElementById('recent-section');
+  const list = document.getElementById('recent-entries');
+  if (entries.length === 0) { section.style.display = 'none'; return; }
+  section.style.display = 'block';
+  list.innerHTML = entries.map(e => `
+    <div class="vault-entry" onclick="openEditor('edit','${e.id}')">
+      <div class="flex justify-between items-center mb-4">
+        <span style="font-size:15px; font-weight:700; color:var(--text1)">${escHtml(e.title)}</span>
+        ${e.rhymeScore ? `<span style="font-size:12px; font-weight:700; color:var(--purple2)">${e.rhymeScore.toFixed(1)} ⭐</span>` : ''}
+      </div>
+      <div style="font-family:var(--font-mono); font-size:12px; color:var(--text3); line-height:1.6; white-space:pre-wrap; max-height:52px; overflow:hidden">${escHtml(e.content.slice(0,120))}</div>
+      <div style="font-size:10px; color:var(--text4); margin-top:6px">${e.barCount||0} bars · ${formatDate(e.createdAt)}</div>
+    </div>`).join('');
+}
+
+async function loadChallenge() {
+  const challenges = [
+    { topic:'The Grind', prompt:"Write about a time you kept pushing when everything said stop. Make it personal — name a specific moment.", bars:8 },
+    { topic:'Loyalty', prompt:"Write about who has your back no matter what. Or someone who didn't. Real feelings mandatory.", bars:8 },
+    { topic:'Where I\'m From', prompt:"Paint a picture of your block. Specific details — sounds, smells, colors, faces.", bars:8 },
+    { topic:'First Win', prompt:"The moment you first felt like you were actually on your way. Make us feel it.", bars:8 },
+    { topic:'Pressure', prompt:"Write about what's weighing on you right now. Transform stress into bars.", bars:8 },
+    { topic:'Enemies', prompt:"Write about the people who doubted you. Not with anger — with proof they were wrong.", bars:8 },
+    { topic:'The Come Up', prompt:"Describe the hustle before the breakthrough. Every sacrifice, every late night.", bars:8 },
+  ];
+  const idx = new Date().getDate() % challenges.length;
+  const ch = challenges[idx];
+  STATE.todayChallenge = ch;
+
+  document.getElementById('challenge-topic').textContent = '📝 ' + ch.topic.toUpperCase();
+  document.getElementById('challenge-prompt').textContent = ch.prompt;
+  document.getElementById('challenge-bars').textContent = ch.bars + ' BARS';
+
+  const todayId = 'challenge_' + getToday();
+  if (STATE.completedToday) {
+    document.getElementById('challenge-actions').style.display = 'none';
+    document.getElementById('challenge-completed-msg').style.display = 'block';
+    document.getElementById('challenge-done-label').style.display = 'block';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// EDITOR
+// ══════════════════════════════════════════════════════════════
+function openEditor(mode, entryId) {
+  editorEntry = null;
+  editorChallengeId = null;
+  editorIsPrivate = false;
+  editorRecordingUri = null;
+  document.getElementById('lyric-input').value = '';
+  document.getElementById('editor-topic').textContent = '';
+  document.getElementById('editor-prompt-banner').style.display = 'none';
+  document.getElementById('editor-progress-wrap').style.display = 'none';
+  document.getElementById('rhymes-panel').style.display = 'none';
+  document.getElementById('analysis-panel').style.display = 'none';
+  document.getElementById('editor-active-word').textContent = '';
+  document.getElementById('private-btn').textContent = '🌐 PUBLIC';
+  document.getElementById('private-btn').style.color = 'var(--text3)';
+
+  if (mode === 'challenge' && STATE.todayChallenge) {
+    const ch = STATE.todayChallenge;
+    editorChallengeId = 'challenge_' + getToday();
+    document.getElementById('editor-topic').textContent = '📝 ' + ch.topic.toUpperCase();
+    document.getElementById('editor-prompt-text').textContent = ch.prompt;
+    document.getElementById('editor-prompt-banner').style.display = 'block';
+    document.getElementById('editor-progress-wrap').style.display = 'flex';
+    updateEditorProgress();
+  } else if (mode === 'edit' && entryId) {
+    const entry = STATE.entries.find(e => e.id === entryId);
+    if (entry) {
+      editorEntry = entry;
+      document.getElementById('lyric-input').value = entry.content;
+      document.getElementById('editor-topic').textContent = entry.title;
+      editorIsPrivate = entry.isPrivate;
+      updatePrivateBtn();
+    }
+  } else if (mode === 'beat' && currentBeat) {
+    document.getElementById('editor-topic').textContent = '🎵 ' + currentBeat.title;
+  }
+
+  document.getElementById('editor-screen').classList.add('open');
+  setTimeout(() => document.getElementById('lyric-input').focus(), 100);
+  closeCapture();
+}
+
+function closeEditor() {
+  document.getElementById('editor-screen').classList.remove('open');
+  if (isEditorRecording) { stopEditorRecording(); }
+}
+
+function onLyricInput() {
+  const text = document.getElementById('lyric-input').value;
+  const words = text.split(/\s+/).filter(Boolean);
+  const bars = text.split('\n').filter(l => l.trim()).length;
+
+  document.getElementById('editor-word-count').textContent = words.length + ' words · ' + bars + ' bars';
+  updateEditorProgress(bars);
+
+  if (rhymeDebounce) clearTimeout(rhymeDebounce);
+  rhymeDebounce = setTimeout(() => {
+    const last = words[words.length-1]?.replace(/[^\w]/g,'') || '';
+    if (last.length > 2 && last !== lastRhymedWord) {
+      lastRhymedWord = last;
+      document.getElementById('editor-active-word').textContent = `Rhyming: "${last}"`;
+      fetchRhymes(last, text.slice(-200));
+    }
+  }, 900);
+}
+
+function updateEditorProgress(bars) {
+  if (!editorChallengeId) return;
+  bars = bars ?? document.getElementById('lyric-input').value.split('\n').filter(l=>l.trim()).length;
+  const target = STATE.todayChallenge?.bars || 8;
+  const pct = Math.min((bars/target)*100, 100);
+  document.getElementById('editor-progress-fill').style.width = pct + '%';
+  document.getElementById('editor-progress-fill').style.background = pct >= 100 ? 'var(--green)' : 'var(--orange)';
+  document.getElementById('editor-bar-count').textContent = `${bars}/${target} bars`;
+}
+
+async function fetchRhymes(word, context) {
+  const panel = document.getElementById('rhymes-panel');
+  const loading = document.getElementById('rhymes-loading');
+  const row = document.getElementById('rhyme-chips-row');
+  panel.style.display = 'block';
+  loading.style.display = 'flex';
+  row.innerHTML = '';
+
+  try {
+    const r = await callClaude(
+      `You are Flow Brain, an AI rhyme engine for hip-hop. Respond with valid JSON only — no markdown.`,
+      `Rhyme suggestions for "${word}". Context: "${context}"
+Return JSON: {"perfect":["w1","w2","w3"],"near":["w1","w2","w3"],"multisyllabic":["phrase1","phrase2","phrase3"],"slant":["w1","w2","w3"]}
+Hip-hop authentic. Max 4 per category.`
+    );
+    const data = JSON.parse(r.replace(/```json|```/g,'').trim());
+    loading.style.display = 'none';
+    const cats = [
+      { key:'perfect', color:'#A78BFA', label:'PERFECT' },
+      { key:'near', color:'#22D3EE', label:'NEAR' },
+      { key:'multisyllabic', color:'#FB923C', label:'MULTI' },
+      { key:'slant', color:'#F472B6', label:'SLANT' },
+    ];
+    cats.forEach(cat => {
+      (data[cat.key]||[]).forEach(w => {
+        const chip = document.createElement('div');
+        chip.className = 'rhyme-chip';
+        chip.style.borderColor = cat.color + '60';
+        chip.style.background = cat.color + '15';
+        chip.style.color = cat.color;
+        chip.innerHTML = `<span>${w}</span><span style="font-size:8px; opacity:0.6; margin-left:4px">${cat.label}</span>`;
+        chip.onclick = () => insertRhyme(w);
+        row.appendChild(chip);
+      });
+    });
+  } catch(e) {
+    loading.style.display = 'none';
+    row.innerHTML = `<span style="font-size:12px; color:var(--text3)">Rhyme suggestions unavailable offline</span>`;
+  }
+}
+
+function insertRhyme(word) {
+  const ta = document.getElementById('lyric-input');
+  const text = ta.value;
+  const newText = text + (text.endsWith(' ') || text === '' ? '' : ' ') + word + ' ';
+  ta.value = newText;
+  ta.focus();
+  onLyricInput();
+  // haptic
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+function triggerRhymes() {
+  const text = document.getElementById('lyric-input').value;
+  const words = text.split(/\s+/).filter(Boolean);
+  const last = words[words.length-1]?.replace(/[^\w]/g,'') || '';
+  if (last.length > 2) {
+    fetchRhymes(last, text.slice(-200));
+  } else {
+    alert('Type at least one word first.');
+  }
+}
+
+async function runAnalysis() {
+  const text = document.getElementById('lyric-input').value.trim();
+  if (!text) { alert('Write some bars first!'); return; }
+  document.getElementById('analyze-btn').textContent = '⏳ ...';
+  document.getElementById('analysis-panel').style.display = 'none';
+
+  try {
+    const r = await callClaude(
+      `You are a hip-hop lyric analyst. Respond with valid JSON only.`,
+      `Analyze these rap lyrics:\n\n${text}\n\nReturn JSON:
+{"rhymeScore":7.5,"complexity":6,"topRhymeScheme":"AABB","feedback":"1-2 sentence take, street-smart tone","strengths":["s1","s2"],"improvements":["i1","i2"]}
+rhymeScore and complexity are 0-10.`
+    );
+    const data = JSON.parse(r.replace(/```json|```/g,'').trim());
+    renderAnalysis(data);
+    document.getElementById('analysis-panel').style.display = 'block';
+  } catch(e) {
+    document.getElementById('analysis-panel').style.display = 'block';
+    document.getElementById('analysis-content').innerHTML = `<span style="color:var(--text3);font-size:13px">Analysis unavailable offline</span>`;
+  }
+  document.getElementById('analyze-btn').textContent = '📊 ANALYZE';
+}
+
+function renderAnalysis(data) {
+  const scoreColor = s => s >= 7 ? 'var(--green)' : s >= 5 ? 'var(--orange)' : 'var(--text3)';
+  document.getElementById('analysis-content').innerHTML = `
+    <div style="display:flex; gap:12px; align-items:center; margin-bottom:12px">
+      <div class="score-circle" style="border-color:${scoreColor(data.rhymeScore)}">
+        <div class="score-num" style="color:${scoreColor(data.rhymeScore)}">${data.rhymeScore?.toFixed(1)||'?'}</div>
+        <div class="score-label">RHYME</div>
+      </div>
+      <div class="score-circle" style="border-color:${scoreColor(data.complexity)}">
+        <div class="score-num" style="color:${scoreColor(data.complexity)}">${data.complexity?.toFixed(1)||'?'}</div>
+        <div class="score-label">COMPLEX</div>
+      </div>
+      <div style="flex:1; background:var(--bg3); border-radius:10px; padding:10px; text-align:center">
+        <div style="font-size:9px; font-weight:700; letter-spacing:1px; color:var(--text3); margin-bottom:4px">SCHEME</div>
+        <div style="font-family:var(--font-display); font-size:20px; color:var(--text1)">${data.topRhymeScheme||'—'}</div>
+      </div>
+    </div>
+    <div style="font-style:italic; font-size:13px; color:var(--text2); margin-bottom:10px; line-height:1.6">${escHtml(data.feedback||'')}</div>
+    ${(data.strengths||[]).map(s=>`<div style="font-size:13px; color:var(--green); margin-bottom:4px">✓ ${escHtml(s)}</div>`).join('')}
+    ${(data.improvements||[]).map(s=>`<div style="font-size:13px; color:var(--orange); margin-bottom:4px">→ ${escHtml(s)}</div>`).join('')}
+  `;
+}
+
+function togglePrivate() {
+  editorIsPrivate = !editorIsPrivate;
+  updatePrivateBtn();
+}
+
+function updatePrivateBtn() {
+  const btn = document.getElementById('private-btn');
+  btn.textContent = editorIsPrivate ? '🔒 PRIVATE' : '🌐 PUBLIC';
+  btn.style.color = editorIsPrivate ? 'var(--red)' : 'var(--text3)';
+  btn.style.borderColor = editorIsPrivate ? 'rgba(244,63,94,0.4)' : 'rgba(107,104,128,0.4)';
+}
+
+async function toggleRecordEditor() {
+  const btn = document.getElementById('rec-editor-btn');
+  if (isEditorRecording) {
+    stopEditorRecording();
+  } else {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      const chunks = [];
+      mr.ondataavailable = e => chunks.push(e.data);
+      mr.onstop = () => {
+        const blob = new Blob(chunks, { type:'audio/webm' });
+        editorRecordingUri = URL.createObjectURL(blob);
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mr.start();
+      editorRec = mr;
+      isEditorRecording = true;
+      editorRecDuration = 0;
+      editorRecTimer = setInterval(() => {
+        editorRecDuration += 0.5;
+        const s = Math.floor(editorRecDuration);
+        btn.textContent = `⏹ ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+        btn.style.color = 'var(--red)';
+      }, 500);
+    } catch(e) {
+      alert('Microphone access needed to record.');
+    }
+  }
+}
+
+function stopEditorRecording() {
+  if (editorRec) { try { editorRec.stop(); } catch(e){} editorRec = null; }
+  clearInterval(editorRecTimer);
+  isEditorRecording = false;
+  document.getElementById('rec-editor-btn').textContent = '● REC';
+  document.getElementById('rec-editor-btn').style.color = 'var(--red)';
+}
+
+function saveEntry() {
+  const text = document.getElementById('lyric-input').value.trim();
+  if (!text) { alert('Write at least one bar first.'); return; }
+
+  const bars = text.split('\n').filter(l=>l.trim()).length;
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const firstLine = text.split('\n')[0].slice(0,40);
+  const analysisEl = document.getElementById('analysis-content');
+  let rhymeScore;
+  const scoreEl = analysisEl.querySelector('.score-num');
+  if (scoreEl) rhymeScore = parseFloat(scoreEl.textContent);
+
+  if (editorEntry) {
+    editorEntry.content = text;
+    editorEntry.barCount = bars;
+    editorEntry.wordCount = words;
+    editorEntry.updatedAt = Date.now();
+    if (rhymeScore) editorEntry.rhymeScore = rhymeScore;
+  } else {
+    const entry = {
+      id: 'entry_' + Date.now(),
+      title: STATE.todayChallenge?.topic || firstLine || 'Untitled',
+      content: text,
+      tags: [STATE.todayChallenge?.topic || 'general'],
+      barCount: bars,
+      wordCount: words,
+      rhymeScore,
+      audioUri: editorRecordingUri,
+      isPrivate: editorIsPrivate,
+      createdAt: Date.now(),
+    };
+    STATE.entries.unshift(entry);
+  }
+
+  if (editorChallengeId && !STATE.completedToday) {
+    updateStreak();
+    STATE.completedToday = true;
+    STATE.flowPoints += 50;
+    document.getElementById('challenge-actions').style.display = 'none';
+    document.getElementById('challenge-completed-msg').style.display = 'block';
+    document.getElementById('challenge-done-label').style.display = 'block';
+    document.getElementById('streak-done-badge').style.display = 'block';
+  }
+
+  save();
+  updateStreakDisplay();
+  updateStats();
+  renderRecent();
+  updateHomeHeader();
+
+  if (navigator.vibrate) navigator.vibrate([50, 30, 50]);
+  closeEditor();
+}
+
+// ══════════════════════════════════════════════════════════════
+// VAULT
+// ══════════════════════════════════════════════════════════════
+function renderVault() {
+  const query = (document.getElementById('vault-search')?.value || '').toLowerCase();
+  let entries = [...STATE.entries];
+  if (query) entries = entries.filter(e => e.title.toLowerCase().includes(query) || e.content.toLowerCase().includes(query));
+
+  document.getElementById('vault-count').textContent = entries.length + ' entr' + (entries.length===1?'y':'ies');
+  const list = document.getElementById('vault-list');
+  const empty = document.getElementById('vault-empty');
+
+  if (entries.length === 0) {
+    list.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  const scoreColor = s => !s ? 'var(--text3)' : s >= 7 ? 'var(--green)' : s >= 5 ? 'var(--orange)' : 'var(--text3)';
+  list.innerHTML = entries.map(e => `
+    <div class="vault-entry" onclick="openEditor('edit','${e.id}')">
+      <div class="flex justify-between items-center mb-4">
+        <span style="font-size:15px; font-weight:700; color:var(--text1); flex:1; margin-right:8px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap">${escHtml(e.title)}</span>
+        ${e.rhymeScore ? `<div style="border:1.5px solid ${scoreColor(e.rhymeScore)}; border-radius:8px; padding:3px 8px; text-align:center; flex-shrink:0">
+          <div style="font-family:var(--font-display); font-size:15px; color:${scoreColor(e.rhymeScore)}">${e.rhymeScore.toFixed(1)}</div>
+          <div style="font-size:7px; font-weight:700; letter-spacing:0.5px; color:var(--text3)">SCORE</div>
+        </div>` : ''}
+      </div>
+      <div style="font-family:var(--font-mono); font-size:12px; color:var(--text3); line-height:1.6; white-space:pre-wrap; max-height:48px; overflow:hidden; margin-bottom:8px">${escHtml(e.content.slice(0,150))}</div>
+      <div class="flex justify-between items-center" style="border-top:1px solid var(--border); padding-top:8px">
+        <span style="font-size:10px; color:var(--text4)">${e.barCount||0} bars · ${e.wordCount||0} words · ${formatDate(e.createdAt)}</span>
+        <div class="flex" style="gap:6px; align-items:center">
+          ${e.isPrivate ? '<span style="font-size:9px; font-weight:700; color:var(--red); background:rgba(244,63,94,0.1); border:1px solid rgba(244,63,94,0.3); border-radius:4px; padding:2px 6px">🔒 PRIVATE</span>' : ''}
+          ${e.audioUri ? '<span style="font-size:9px; font-weight:700; color:var(--cyan); background:rgba(34,211,238,0.1); border:1px solid rgba(34,211,238,0.3); border-radius:4px; padding:2px 6px">🎙 AUDIO</span>' : ''}
+          <button onclick="event.stopPropagation(); deleteEntry('${e.id}')" style="background:none; border:none; font-size:16px; cursor:pointer; padding:2px">🗑</button>
+        </div>
+      </div>
+    </div>`).join('');
+
+  renderVaultStats();
+}
+
+function filterVault() { renderVault(); }
+
+function deleteEntry(id) {
+  if (!confirm('Delete this entry?')) return;
+  STATE.entries = STATE.entries.filter(e => e.id !== id);
+  save();
+  renderVault();
+  updateStats();
+  renderRecent();
+}
+
+function toggleVaultStats() {
+  const el = document.getElementById('vault-stats');
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  if (el.style.display === 'block') renderVaultStats();
+}
+
+function renderVaultStats() {
+  const totalBars = STATE.entries.reduce((s,e)=>s+(e.barCount||0),0);
+  const avgScore = STATE.entries.filter(e=>e.rhymeScore).length
+    ? (STATE.entries.reduce((s,e)=>s+(e.rhymeScore||0),0) / STATE.entries.filter(e=>e.rhymeScore).length).toFixed(1)
+    : '—';
+
+  document.getElementById('vault-stats-grid').innerHTML = `
+    <div style="text-align:center"><div style="font-size:18px">✍️</div><div style="font-family:var(--font-display);font-size:22px;color:var(--purple)">${totalBars}</div><div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--text3)">BARS</div></div>
+    <div style="text-align:center"><div style="font-size:18px">📓</div><div style="font-family:var(--font-display);font-size:22px;color:var(--orange)">${STATE.entries.length}</div><div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--text3)">SESSIONS</div></div>
+    <div style="text-align:center"><div style="font-size:18px">🔥</div><div style="font-family:var(--font-display);font-size:22px;color:var(--red)">${STATE.currentStreak}</div><div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--text3)">STREAK</div></div>
+    <div style="text-align:center"><div style="font-size:18px">⭐</div><div style="font-family:var(--font-display);font-size:22px;color:var(--yellow)">${avgScore}</div><div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--text3)">AVG</div></div>
+  `;
+
+  const tl = document.getElementById('vault-timeline');
+  const recent = STATE.entries.slice(0,12).reverse();
+  tl.innerHTML = recent.map(e => {
+    const score = e.rhymeScore || 0;
+    const h = Math.max(4, (score/10)*48);
+    const c = score >= 7 ? 'var(--green)' : score >= 5 ? 'var(--orange)' : 'var(--text4)';
+    return `<div class="tl-bar" style="height:${h}px; background:${c}; flex:1"></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// BEATS
+// ══════════════════════════════════════════════════════════════
+function renderBeats() {
+  // Build waveform
+  const wf = document.getElementById('waveform');
+  if (wf && wf.children.length === 0) {
+    for (let i = 0; i < 36; i++) {
+      const bar = document.createElement('div');
+      bar.className = 'wave-bar';
+      bar.style.height = (4 + Math.sin(i * 0.5) * 12) + 'px';
+      wf.appendChild(bar);
+    }
+  }
+
+  const list = document.getElementById('beat-list');
+  list.innerHTML = BEATS.map(b => `
+    <div class="beat-card ${currentBeat?.id === b.id ? 'active' : ''}" onclick="selectBeat('${b.id}')">
+      <div class="beat-art">${b.emoji}</div>
+      <div style="flex:1">
+        <div style="font-size:15px; font-weight:700; color:var(--text1); margin-bottom:2px">${b.title}</div>
+        <div style="font-size:11px; color:var(--text3); margin-bottom:4px">@${b.producer} · ${b.bpm} BPM · ${b.key}</div>
+        <span class="tag" style="border-color:rgba(34,211,238,0.3); color:var(--cyan); background:rgba(34,211,238,0.08); font-size:8px">${b.genre}</span>
+      </div>
+      ${currentBeat?.id === b.id ? `<div style="color:var(--cyan); font-size:18px">${isPlaying ? '◼' : '▶'}</div>` : ''}
+    </div>`).join('');
+}
+
+function selectBeat(id) {
+  const beat = BEATS.find(b => b.id === id);
+  if (!beat) return;
+  if (beatAudio) { beatAudio.pause(); beatAudio = null; }
+  currentBeat = beat;
+  isPlaying = false;
+
+  document.getElementById('now-playing-label').textContent = '▶ NOW PLAYING';
+  document.getElementById('player-info').style.display = 'block';
+  document.getElementById('player-title').textContent = beat.title;
+  document.getElementById('player-meta').textContent = `@${beat.producer} · ${beat.bpm} BPM · ${beat.key}`;
+  document.getElementById('player-tag').textContent = beat.genre;
+  document.getElementById('play-pause-btn').textContent = '▶';
+
+  renderBeats();
+  if (navigator.vibrate) navigator.vibrate(30);
+}
+
+function toggleBeatPlay() {
+  if (!currentBeat) return;
+  // Using a simple audio context tone since we can't load real audio URLs in sandbox
+  isPlaying = !isPlaying;
+  document.getElementById('play-pause-btn').textContent = isPlaying ? '⏸' : '▶';
+  document.getElementById('waveform').className = 'waveform' + (isPlaying ? ' playing' : '');
+
+  if (isPlaying) {
+    // Simulate playback position
+    let pos = 0;
+    const dur = 180;
+    const tick = setInterval(() => {
+      if (!isPlaying) { clearInterval(tick); return; }
+      pos += 0.5;
+      if (pos >= dur) { pos = 0; isPlaying = false; clearInterval(tick); document.getElementById('play-pause-btn').textContent = '▶'; document.getElementById('waveform').className = 'waveform'; }
+      document.getElementById('player-pos').textContent = fmtTime(pos * 1000);
+      document.getElementById('player-dur').textContent = fmtTime(dur * 1000);
+      // Update waveform active bars
+      const wf = document.getElementById('waveform');
+      const pct = pos / dur;
+      [...wf.children].forEach((bar, i) => {
+        bar.classList.toggle('active', i / wf.children.length <= pct);
+      });
+    }, 500);
+  }
+}
+
+async function toggleRecordOverBeat() {
+  const btn = document.getElementById('rec-over-beat-btn');
+  if (isBeatRecording) {
+    if (beatRecording) { try { beatRecording.stop(); } catch(e){} }
+    clearInterval(beatRecTimer);
+    isBeatRecording = false;
+    document.getElementById('rec-icon').textContent = '●';
+    document.getElementById('rec-label').textContent = 'REC';
+    btn.style.borderColor = 'var(--border2)';
+    document.getElementById('beat-recorded-msg').style.display = 'flex';
+  } else {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      const chunks = [];
+      mr.ondataavailable = e => chunks.push(e.data);
+      mr.onstop = () => {
+        const blob = new Blob(chunks, { type:'audio/webm' });
+        beatRecUri = URL.createObjectURL(blob);
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mr.start();
+      beatRecording = mr;
+      isBeatRecording = true;
+      beatRecDuration = 0;
+      document.getElementById('beat-recorded-msg').style.display = 'none';
+      btn.style.borderColor = 'rgba(244,63,94,0.5)';
+      beatRecTimer = setInterval(() => {
+        beatRecDuration += 0.5;
+        const s = Math.floor(beatRecDuration);
+        document.getElementById('rec-icon').textContent = '⏹';
+        document.getElementById('rec-label').textContent = fmtTime(s*1000);
+      }, 500);
+    } catch(e) { alert('Microphone access needed.'); }
+  }
+}
+
+function playLastRecording() {
+  if (beatRecUri) { const a = new Audio(beatRecUri); a.play(); }
+}
+
+// ══════════════════════════════════════════════════════════════
+// CAPTURE SHEET
+// ══════════════════════════════════════════════════════════════
+function openCapture() {
+  document.getElementById('capture-overlay').classList.add('open');
+  setTimeout(() => document.getElementById('cap-text').focus(), 300);
+}
+
+function closeCapture(e) {
+  if (e && e.target !== document.getElementById('capture-overlay')) return;
+  document.getElementById('capture-overlay').classList.remove('open');
+  document.getElementById('cap-text').value = '';
+  document.getElementById('cap-rhymes').style.display = 'none';
+}
+
+function setCaptureMode(mode) {
+  captureMode = mode;
+  document.getElementById('cap-type-mode').style.display = mode === 'type' ? 'block' : 'none';
+  document.getElementById('cap-voice-mode').style.display = mode === 'voice' ? 'block' : 'none';
+  document.getElementById('cap-type-btn').style.background = mode === 'type' ? 'var(--bg4)' : 'transparent';
+  document.getElementById('cap-type-btn').style.color = mode === 'type' ? 'var(--orange)' : 'var(--text3)';
+  document.getElementById('cap-voice-btn').style.background = mode === 'voice' ? 'var(--bg4)' : 'transparent';
+  document.getElementById('cap-voice-btn').style.color = mode === 'voice' ? 'var(--orange)' : 'var(--text3)';
+}
+
+async function onCaptureInput() {
+  const text = document.getElementById('cap-text').value;
+  if (capRhymeDebounce) clearTimeout(capRhymeDebounce);
+  capRhymeDebounce = setTimeout(async () => {
+    const words = text.split(/\s+/).filter(Boolean);
+    const last = words[words.length-1]?.replace(/[^\w]/g,'') || '';
+    if (last.length > 2) {
+      document.getElementById('cap-rhymes').style.display = 'block';
+      document.getElementById('cap-rhymes-label').textContent = '⚡ RHYMES FOR "' + last.toUpperCase() + '"';
+      try {
+        const r = await callClaude(
+          `You are a rap rhyme engine. Respond with JSON only.`,
+          `Quick rhymes for "${last}". Return JSON: {"rhymes":["w1","w2","w3","w4","w5","w6"]}. Hip-hop style.`
+        );
+        const data = JSON.parse(r.replace(/```json|```/g,'').trim());
+        const chips = document.getElementById('cap-rhyme-chips');
+        chips.innerHTML = (data.rhymes||[]).map(w =>
+          `<div class="rhyme-chip" style="border-color:rgba(249,115,22,0.4); background:rgba(249,115,22,0.08); color:var(--orange)" onclick="insertCapRhyme('${w}')">${w}</div>`
+        ).join('');
+      } catch(e) {}
+    }
+  }, 700);
+}
+
+function insertCapRhyme(word) {
+  const ta = document.getElementById('cap-text');
+  ta.value += (ta.value.endsWith(' ') || !ta.value ? '' : ' ') + word + ' ';
+  ta.focus();
+  if (navigator.vibrate) navigator.vibrate(20);
+}
+
+async function toggleCaptureRecording() {
+  const btn = document.getElementById('cap-mic-btn');
+  if (isCapRecording) {
+    if (capRecording) { try { capRecording.stop(); } catch(e){} }
+    clearInterval(capRecTimer);
+    isCapRecording = false;
+    btn.classList.remove('recording');
+    document.getElementById('cap-rec-timer').style.display = 'none';
+    document.getElementById('cap-rec-hint').textContent = '✅ Recorded!';
+    document.getElementById('cap-rec-done').style.display = 'block';
+  } else {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      const chunks = [];
+      mr.ondataavailable = e => chunks.push(e.data);
+      mr.onstop = () => {
+        const blob = new Blob(chunks, { type:'audio/webm' });
+        capRecUri = URL.createObjectURL(blob);
+        stream.getTracks().forEach(t => t.stop());
+      };
+      mr.start();
+      capRecording = mr;
+      isCapRecording = true;
+      capRecDuration = 0;
+      btn.classList.add('recording');
+      btn.textContent = '⏹';
+      document.getElementById('cap-rec-hint').textContent = 'Recording... tap to stop';
+      document.getElementById('cap-rec-timer').style.display = 'block';
+      capRecTimer = setInterval(() => {
+        capRecDuration += 0.5;
+        const s = Math.floor(capRecDuration);
+        document.getElementById('cap-rec-timer').textContent = fmtTime(s*1000);
+      }, 500);
+    } catch(e) { alert('Microphone access needed.'); }
+  }
+}
+
+function playCapRecording() {
+  if (capRecUri) { const a = new Audio(capRecUri); a.play(); }
+}
+
+function saveCapture() {
+  const text = captureMode === 'type'
+    ? document.getElementById('cap-text').value.trim()
+    : document.getElementById('cap-voice-notes').value.trim();
+  const hasAudio = !!capRecUri;
+
+  if (!text && !hasAudio) { alert('Add a note or record something first.'); return; }
+
+  const bars = text.split('\n').filter(l=>l.trim()).length;
+  STATE.entries.unshift({
+    id: 'capture_' + Date.now(),
+    title: text.split('\n')[0].slice(0,40) || 'Voice Capture',
+    content: text,
+    tags: ['capture'],
+    barCount: bars,
+    wordCount: text.split(/\s+/).filter(Boolean).length,
+    audioUri: capRecUri,
+    isPrivate: true,
+    createdAt: Date.now(),
+  });
+  STATE.flowPoints += 10;
+  save();
+  updateStats();
+  renderRecent();
+  updateHomeHeader();
+  if (navigator.vibrate) navigator.vibrate([40, 20, 40]);
+  document.getElementById('capture-overlay').classList.remove('open');
+  document.getElementById('cap-text').value = '';
+  capRecUri = null;
+}
+
+function expandCapture() {
+  const text = document.getElementById('cap-text').value;
+  document.getElementById('capture-overlay').classList.remove('open');
+  openEditor('capture');
+  setTimeout(() => { document.getElementById('lyric-input').value = text; onLyricInput(); }, 100);
+}
+
+// ══════════════════════════════════════════════════════════════
+// PROFILE
+// ══════════════════════════════════════════════════════════════
+function renderProfile() {
+  const a = (STATE.artistName||'A').charAt(0).toUpperCase();
+  document.getElementById('profile-avatar').textContent = a;
+  document.getElementById('home-avatar').textContent = a;
+  document.getElementById('profile-name').textContent = STATE.artistName || 'Artist';
+  document.getElementById('p-streak').textContent = STATE.currentStreak;
+  document.getElementById('p-best').textContent = STATE.longestStreak;
+  document.getElementById('p-fp').textContent = STATE.flowPoints;
+  document.getElementById('profile-joined').textContent = 'Member since ' + new Date(STATE.entries[STATE.entries.length-1]?.createdAt || Date.now()).toLocaleDateString('en-US',{month:'long',year:'numeric'});
+
+  const totalBars = STATE.entries.reduce((s,e)=>s+(e.barCount||0),0);
+  const avgScore = STATE.entries.filter(e=>e.rhymeScore).length
+    ? (STATE.entries.reduce((s,e)=>s+(e.rhymeScore||0),0)/STATE.entries.filter(e=>e.rhymeScore).length).toFixed(1)
+    : '—';
+
+  document.getElementById('profile-stats-grid').innerHTML = `
+    <div style="background:var(--bg4); border-radius:12px; padding:12px; text-align:center"><div style="font-family:var(--font-display);font-size:28px;color:var(--purple)">${totalBars}</div><div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--text3)">BARS WRITTEN</div></div>
+    <div style="background:var(--bg4); border-radius:12px; padding:12px; text-align:center"><div style="font-family:var(--font-display);font-size:28px;color:var(--cyan)">${STATE.entries.length}</div><div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--text3)">SESSIONS</div></div>
+    <div style="background:var(--bg4); border-radius:12px; padding:12px; text-align:center"><div style="font-family:var(--font-display);font-size:28px;color:var(--orange)">${STATE.longestStreak}</div><div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--text3)">BEST STREAK</div></div>
+    <div style="background:var(--bg4); border-radius:12px; padding:12px; text-align:center"><div style="font-family:var(--font-display);font-size:28px;color:var(--green)">${avgScore}</div><div style="font-size:8px;font-weight:700;letter-spacing:1px;color:var(--text3)">AVG SCORE</div></div>
+  `;
+
+  const badges = [
+    { emoji:'🔥', label:'Day 1', color:'var(--orange)', unlocked:STATE.entries.length>=1 },
+    { emoji:'🌊', label:'7-Day', color:'var(--cyan)', unlocked:STATE.longestStreak>=7 },
+    { emoji:'❄️', label:'Cold Streak', color:'var(--purple2)', unlocked:STATE.longestStreak>=30 },
+    { emoji:'✍️', label:'50 Bars', color:'var(--green)', unlocked:totalBars>=50 },
+    { emoji:'🌟', label:'30-Day', color:'var(--yellow)', unlocked:STATE.longestStreak>=30 },
+    { emoji:'👑', label:'Legend', color:'var(--orange)', unlocked:STATE.longestStreak>=365 },
+  ];
+
+  document.getElementById('badge-shelf').innerHTML = badges.map(b => `
+    <div style="text-align:center; opacity:${b.unlocked?1:0.25}; flex-shrink:0; width:60px">
+      <div style="width:52px;height:52px;border-radius:50%;background:var(--bg4);border:2px solid ${b.unlocked?b.color:'var(--border)'};display:flex;align-items:center;justify-content:center;font-size:24px;margin:0 auto 4px">${b.emoji}</div>
+      <div style="font-size:9px;font-weight:700;color:var(--text3)">${b.label}</div>
+    </div>`).join('');
+}
+
+function exportLyrics() {
+  const text = STATE.entries.map(e =>
+    `=== ${e.title} ===\n${formatDate(e.createdAt)}\n\n${e.content}\n`
+  ).join('\n---\n\n');
+  const blob = new Blob([text], { type: 'text/plain' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'flow-daily-lyrics.txt';
+  a.click();
+}
+
+function resetAll() {
+  Object.assign(STATE, { artistName:'', stylePrefs:[], flowPoints:0, currentStreak:0, longestStreak:0, lastActiveDate:'', entries:[], completedToday:false, todayChallenge:null });
+  save();
+  location.reload();
+}
+
+// ══════════════════════════════════════════════════════════════
+// CLAUDE API
+// ══════════════════════════════════════════════════════════════
+async function callClaude(system, userMsg, maxTokens=500) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: maxTokens,
+      system,
+      messages: [{ role:'user', content: userMsg }]
+    })
+  });
+  if (!res.ok) throw new Error('API error ' + res.status);
+  const data = await res.json();
+  return data.content.filter(b=>b.type==='text').map(b=>b.text).join('');
+}
+
+// ══════════════════════════════════════════════════════════════
+// UTILS
+// ══════════════════════════════════════════════════════════════
+function fmtTime(ms) {
+  const s = Math.floor(ms/1000);
+  return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+}
+
+function formatDate(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 86400000) return 'Today';
+  if (diff < 172800000) return 'Yesterday';
+  return new Date(ts).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+}
+
+function escHtml(str) {
+  return (str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ══════════════════════════════════════════════════════════════
+// BOOT
+// ══════════════════════════════════════════════════════════════
+load();
+
+if (STATE.artistName) {
+  document.getElementById('onboarding').classList.add('hidden');
+  document.getElementById('app').style.display = 'flex';
+  // Reset completedToday if it's a new day
+  if (STATE.lastActiveDate !== getToday()) STATE.completedToday = false;
+  initApp();
+}
+
+// Service worker
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
